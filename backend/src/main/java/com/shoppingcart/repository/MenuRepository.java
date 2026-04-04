@@ -26,6 +26,10 @@ public class MenuRepository {
         return jdbc.query("SELECT * FROM menus ORDER BY name", Map.of(), rowMapper);
     }
 
+    public List<Menu> findAllActive() {
+        return jdbc.query("SELECT * FROM menus WHERE active = true ORDER BY name", Map.of(), rowMapper);
+    }
+
     public Optional<Menu> findById(String id) {
         return jdbc.query("SELECT * FROM menus WHERE id = :id", Map.of("id", id), rowMapper)
                 .stream().findFirst();

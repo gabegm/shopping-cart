@@ -94,3 +94,20 @@ export interface OrderResponse {
   items: OrderItemResponse[]
   total: number
 }
+
+// ---- Menu ----
+export interface MenuTreeResponse {
+  id: string
+  name: string
+  actionName: string
+  controllerName: string
+  children: MenuTreeResponse[]
+}
+
+// ---- Carousel ----
+export interface CarouselItem {
+  id: string
+  imageUrl: string
+  description: string
+  active: boolean
+}

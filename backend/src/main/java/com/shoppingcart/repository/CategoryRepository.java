@@ -21,6 +21,10 @@ public class CategoryRepository {
         this.rowMapper = rowMapper;
     }
 
+    public List<Category> findAll() {
+        return jdbc.query("SELECT * FROM categories ORDER BY name", Map.of(), rowMapper);
+    }
+
     public List<Category> findAllActive() {
         return jdbc.query(
                 "SELECT * FROM categories WHERE active = true ORDER BY name",

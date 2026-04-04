@@ -27,6 +27,10 @@ public class CarouselRepository {
         return jdbc.query("SELECT * FROM carousel_items ORDER BY description", Map.of(), rowMapper);
     }
 
+    public List<CarouselItem> findActive() {
+        return jdbc.query("SELECT * FROM carousel_items WHERE active = true ORDER BY description", Map.of(), rowMapper);
+    }
+
     public Optional<CarouselItem> findById(UUID id) {
         return jdbc.query("SELECT * FROM carousel_items WHERE id = :id", Map.of("id", id), rowMapper)
                 .stream().findFirst();

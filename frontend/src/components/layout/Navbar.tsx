@@ -1,14 +1,51 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '../../store/authStore'
 import { useCartStore } from '../../store/cartStore'
 import { authApi } from '../../api/auth'
+import { getMenuTree } from '../../api/content'
+import type { MenuTreeResponse } from '../../types'
+
+function MenuDropdown({ item }: { item: MenuTreeResponse }) {
+  const [open, setOpen] = useState(false)
+  if (item.children.length === 0) {
+    return (
+      <Link to={`/products?category=${item.id}`} className="text-gray-600 hover:text-gray-900 text-sm">
+        {item.name}
+      </Link>
+    )
+  }
+  return (
+    <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button className="text-gray-600 hover:text-gray-900 text-sm flex items-center gap-1">
+        {item.name} <span className="text-xs">▾</span>
+      </button>
+      {open && (
+        <div className="absolute top-full left-0 bg-white border border-gray-200 rounded shadow-lg z-50 min-w-[160px] py-1">
+          {item.children.map(child => (
+            <Link key={child.id} to={`/products?category=${child.id}`}
+              className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+              {child.name}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 export function Navbar() {
   const { isAuthenticated, username, isAdmin, clearAuth } = useAuthStore()
   const itemCount = useCartStore((s) => s.itemCount)
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
+
+  const { data: menuTree = [] } = useQuery({
+    queryKey: ['menu-tree'],
+    queryFn: getMenuTree,
+    staleTime: 5 * 60 * 1000,
+  })
 
   const handleLogout = async () => {
     await authApi.logout()
@@ -26,6 +63,12 @@ export function Navbar() {
       <Link to="/" className="text-xl font-semibold text-gray-800 shrink-0">
         ShoppingCart
       </Link>
+
+      {menuTree.length > 0 && (
+        <div className="hidden md:flex items-center gap-4">
+          {menuTree.map(item => <MenuDropdown key={item.id} item={item} />)}
+        </div>
+      )}
 
       <form onSubmit={handleSearch} className="flex-1 max-w-sm">
         <input value={query} onChange={(e) => setQuery(e.target.value)}

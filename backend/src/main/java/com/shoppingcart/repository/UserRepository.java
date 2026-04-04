@@ -130,6 +130,36 @@ public class UserRepository {
                 .stream().findFirst();
     }
 
+    public Optional<UserProfileResponse> findProfileByUserId(UUID userId) {
+        String sql = """
+                SELECT ua.username, u.id, u.email, u.first_name, u.last_name,
+                       u.contact, u.dob, u.gender, u.house, u.street,
+                       u.town_id, t.name AS town_name,
+                       u.user_type_id, ut.name AS user_type_name
+                FROM users u
+                JOIN user_accounts ua ON ua.id = u.user_account_id
+                JOIN towns t ON t.id = u.town_id
+                JOIN user_types ut ON ut.id = u.user_type_id
+                WHERE u.id = :userId
+                """;
+        return jdbc.query(sql, Map.of("userId", userId), (rs, rn) -> new UserProfileResponse(
+                rs.getObject("id", UUID.class),
+                rs.getString("username"),
+                rs.getString("email"),
+                rs.getString("first_name"),
+                rs.getString("last_name"),
+                rs.getInt("contact"),
+                rs.getDate("dob").toLocalDate(),
+                rs.getString("gender"),
+                rs.getString("house"),
+                rs.getString("street"),
+                rs.getObject("town_id", UUID.class),
+                rs.getString("town_name"),
+                rs.getObject("user_type_id", UUID.class),
+                rs.getString("user_type_name")
+        )).stream().findFirst();
+    }
+
     public Optional<UserProfileResponse> findProfileByAccountId(UUID accountId) {
         String sql = """
                 SELECT ua.username, u.id, u.email, u.first_name, u.last_name,
@@ -174,6 +204,14 @@ public class UserRepository {
                         .addValue("street", street)
                         .addValue("townId", townId)
                         .addValue("userId", userId));
+    }
+
+    public List<com.shoppingcart.dto.response.AdminUserResponse> findAllUsersForAdmin() {
+        return findAllForAdmin();
+    }
+
+    public void updateUserAdmin(UUID userId, com.shoppingcart.dto.request.AdminUserRequest req) {
+        updateUserAdmin(userId, req.active(), UUID.fromString(req.userTypeId()));
     }
 
     public List<com.shoppingcart.dto.response.AdminUserResponse> findAllForAdmin() {

@@ -60,6 +60,27 @@ public class OrderRepository {
                 .stream().findFirst();
     }
 
+    public List<OrderResponse> findAllOrders() {
+        return findAll();
+    }
+
+    public Optional<OrderResponse> findById(UUID orderId) {
+        String sql = """
+                SELECT o.id, o.number, o.date, o.status,
+                       od.id AS item_id, od.product_quantity, od.product_price,
+                       od.product_vat_rate, od.product_id,
+                       p.name AS product_name
+                FROM orders o
+                JOIN order_details od ON od.order_id = o.id
+                JOIN products p ON p.id = od.product_id
+                WHERE o.id = :orderId
+                ORDER BY p.name
+                """;
+        return aggregateOrders(
+                jdbc.query(sql, Map.of("orderId", orderId), fullOrderRowMapper()))
+                .stream().findFirst();
+    }
+
     public List<OrderResponse> findAll() {
         String sql = """
                 SELECT o.id, o.number, o.date, o.status,

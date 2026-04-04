@@ -32,6 +32,6 @@ public class OrderController {
 
     @PostMapping("/checkout")
     public OrderResponse checkout() {
-        return orderService.checkout(currentUser.userId(), currentUser.userTypeId());
+        return orderService.checkout(currentUser.userId(), currentUser.userTypeId(), currentUser.username());
     }
 }

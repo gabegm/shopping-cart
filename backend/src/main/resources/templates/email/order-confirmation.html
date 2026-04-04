@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <style>
+    body { font-family: sans-serif; color: #333; margin: 0; padding: 0; }
+    .container { max-width: 600px; margin: 32px auto; padding: 24px; border: 1px solid #e0e0e0; border-radius: 8px; }
+    h1 { color: #1a56db; font-size: 1.5rem; margin-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    th { background: #f3f4f6; text-align: left; padding: 8px 12px; font-size: 0.85rem; }
+    td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; font-size: 0.9rem; }
+    .total { font-weight: bold; font-size: 1rem; }
+    .footer { margin-top: 24px; font-size: 0.8rem; color: #888; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Thank you for your order!</h1>
+  <p>Hi <strong th:text="${username}">Customer</strong>,</p>
+  <p>Your order <strong th:text="'#' + ${order.number()}">number</strong> has been confirmed and is being processed.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Qty</th>
+        <th>Unit Price</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="item : ${order.items()}">
+        <td th:text="${item.productName()}">Product</td>
+        <td th:text="${item.quantity()}">1</td>
+        <td th:text="'€' + ${#numbers.formatDecimal(item.unitPrice(), 1, 2)}">0.00</td>
+        <td th:text="'€' + ${#numbers.formatDecimal(item.lineTotal(), 1, 2)}">0.00</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3" class="total">Total</td>
+        <td class="total" th:text="'€' + ${#numbers.formatDecimal(order.total(), 1, 2)}">0.00</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <p class="footer">Questions? Reply to this email or visit our website.</p>
+</div>
+</body>
+</html>

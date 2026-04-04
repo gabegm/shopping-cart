@@ -46,7 +46,8 @@ public class SecurityConfig {
                     "/api/v1/products/**",
                     "/api/v1/categories/**",
                     "/api/v1/search/**",
-                    "/api/v1/carousels/**",
+                    "/api/v1/carousel/**",
+                    "/api/v1/menus/**",
                     "/images/**"
                 ).permitAll()
                 // Admin-only endpoints
