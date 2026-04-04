@@ -4,6 +4,24 @@ export interface AuthResponse {
   roles: string[]
 }
 
+// ---- User Profile ----
+export interface UserProfileResponse {
+  id: string
+  username: string
+  email: string
+  firstName: string
+  lastName: string
+  contact: number
+  dob: string
+  gender: string
+  house: string
+  street: string
+  townId: string
+  townName: string
+  userTypeId: string
+  userTypeName: string
+}
+
 // ---- Products ----
 export interface ProductResponse {
   id: string

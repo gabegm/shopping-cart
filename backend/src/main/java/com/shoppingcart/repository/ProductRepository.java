@@ -73,6 +73,42 @@ public class ProductRepository {
         ));
     }
 
+    public List<Product> findAll() {
+        return jdbc.query("SELECT * FROM products ORDER BY name", Map.of(), rowMapper);
+    }
+
+    public UUID create(com.shoppingcart.dto.request.AdminProductRequest req) {
+        UUID id = UUID.randomUUID();
+        String sql = """
+                INSERT INTO products (id, name, description, image_url, vat_rate, quantity, active, category_id, sale_id)
+                VALUES (:id, :name, :desc, :img, :vat, :qty, :active, :catId, :saleId)
+                """;
+        jdbc.update(sql, new MapSqlParameterSource()
+                .addValue("id", id).addValue("name", req.name()).addValue("desc", req.description())
+                .addValue("img", req.imageUrl()).addValue("vat", req.vatRate()).addValue("qty", req.quantity())
+                .addValue("active", req.active()).addValue("catId", req.categoryId())
+                .addValue("saleId", req.saleId() != null ? UUID.fromString(req.saleId()) : null));
+        return id;
+    }
+
+    public void update(UUID id, com.shoppingcart.dto.request.AdminProductRequest req) {
+        String sql = """
+                UPDATE products SET name = :name, description = :desc, image_url = :img,
+                    vat_rate = :vat, quantity = :qty, active = :active,
+                    category_id = :catId, sale_id = :saleId
+                WHERE id = :id
+                """;
+        jdbc.update(sql, new MapSqlParameterSource()
+                .addValue("id", id).addValue("name", req.name()).addValue("desc", req.description())
+                .addValue("img", req.imageUrl()).addValue("vat", req.vatRate()).addValue("qty", req.quantity())
+                .addValue("active", req.active()).addValue("catId", req.categoryId())
+                .addValue("saleId", req.saleId() != null ? UUID.fromString(req.saleId()) : null));
+    }
+
+        public void delete(UUID id) {
+        jdbc.update("DELETE FROM products WHERE id = :id", Map.of("id", id));
+    }
+
     public void addReview(UUID productId, UUID userId, String description, int rating) {
         String sql = """
                 INSERT INTO reviews (id, description, rating, date, active, user_id, product_id)

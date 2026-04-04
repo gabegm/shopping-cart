@@ -60,6 +60,25 @@ public class OrderRepository {
                 .stream().findFirst();
     }
 
+    public List<OrderResponse> findAll() {
+        String sql = """
+                SELECT o.id, o.number, o.date, o.status,
+                       od.id AS item_id, od.product_quantity, od.product_price,
+                       od.product_vat_rate, od.product_id,
+                       p.name AS product_name
+                FROM orders o
+                JOIN order_details od ON od.order_id = o.id
+                JOIN products p ON p.id = od.product_id
+                ORDER BY o.date DESC, o.number DESC
+                """;
+        return aggregateOrders(jdbc.query(sql, Map.of(), fullOrderRowMapper()));
+    }
+
+    public void updateStatus(UUID orderId, String status) {
+        jdbc.update("UPDATE orders SET status = :status WHERE id = :id",
+                Map.of("status", status, "id", orderId));
+    }
+
     @Transactional
     public OrderResponse createFromCart(UUID userId, List<CartItemResponse> cartItems) {
         int nextNumber = nextOrderNumber();

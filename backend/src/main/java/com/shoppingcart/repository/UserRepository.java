@@ -1,5 +1,6 @@
 package com.shoppingcart.repository;
 
+import com.shoppingcart.dto.response.UserProfileResponse;
 import com.shoppingcart.mapper.RoleRowMapper;
 import com.shoppingcart.mapper.UserAccountRowMapper;
 import com.shoppingcart.mapper.UserRowMapper;
@@ -127,5 +128,90 @@ public class UserRepository {
         String sql = "SELECT id FROM roles WHERE code = 'USR' AND active = true LIMIT 1";
         return jdbc.query(sql, Map.of(), (rs, rn) -> rs.getObject("id", UUID.class))
                 .stream().findFirst();
+    }
+
+    public Optional<UserProfileResponse> findProfileByAccountId(UUID accountId) {
+        String sql = """
+                SELECT ua.username, u.id, u.email, u.first_name, u.last_name,
+                       u.contact, u.dob, u.gender, u.house, u.street,
+                       u.town_id, t.name AS town_name,
+                       u.user_type_id, ut.name AS user_type_name
+                FROM user_accounts ua
+                JOIN users u ON u.user_account_id = ua.id
+                JOIN towns t ON t.id = u.town_id
+                JOIN user_types ut ON ut.id = u.user_type_id
+                WHERE ua.id = :accountId
+                """;
+        return jdbc.query(sql, Map.of("accountId", accountId), (rs, rn) -> new UserProfileResponse(
+                rs.getObject("id", UUID.class),
+                rs.getString("username"),
+                rs.getString("email"),
+                rs.getString("first_name"),
+                rs.getString("last_name"),
+                rs.getInt("contact"),
+                rs.getDate("dob").toLocalDate(),
+                rs.getString("gender"),
+                rs.getString("house"),
+                rs.getString("street"),
+                rs.getObject("town_id", UUID.class),
+                rs.getString("town_name"),
+                rs.getObject("user_type_id", UUID.class),
+                rs.getString("user_type_name")
+        )).stream().findFirst();
+    }
+
+    public void updateProfile(UUID userId, String email, int contact,
+                              String house, String street, UUID townId) {
+        jdbc.update("""
+                UPDATE users SET email = :email, contact = :contact,
+                                 house = :house, street = :street, town_id = :townId
+                WHERE id = :userId
+                """,
+                new MapSqlParameterSource()
+                        .addValue("email", email)
+                        .addValue("contact", contact)
+                        .addValue("house", house)
+                        .addValue("street", street)
+                        .addValue("townId", townId)
+                        .addValue("userId", userId));
+    }
+
+    public List<com.shoppingcart.dto.response.AdminUserResponse> findAllForAdmin() {
+        String sql = """
+                SELECT ua.id AS account_id, ua.username, ua.active,
+                       u.id AS user_id, u.email, u.first_name, u.last_name,
+                       ut.name AS user_type_name,
+                       STRING_AGG(r.code, ',') AS role_codes
+                FROM user_accounts ua
+                JOIN users u ON u.user_account_id = ua.id
+                JOIN user_types ut ON ut.id = u.user_type_id
+                LEFT JOIN user_account_roles uar ON uar.user_account_id = ua.id
+                LEFT JOIN roles r ON r.id = uar.role_id
+                GROUP BY ua.id, ua.username, ua.active, u.id, u.email, u.first_name, u.last_name, ut.name
+                ORDER BY ua.username
+                """;
+        return jdbc.query(sql, Map.of(), (rs, rn) -> {
+            String roles = rs.getString("role_codes");
+            return new com.shoppingcart.dto.response.AdminUserResponse(
+                    rs.getObject("user_id", UUID.class),
+                    rs.getString("username"),
+                    rs.getString("email"),
+                    rs.getString("first_name"),
+                    rs.getString("last_name"),
+                    rs.getBoolean("active"),
+                    rs.getString("user_type_name"),
+                    roles != null ? java.util.Arrays.asList(roles.split(",")) : java.util.List.of()
+            );
+        });
+    }
+
+    public void updateUserAdmin(UUID userId, boolean active, UUID userTypeId) {
+        jdbc.update("""
+                UPDATE users SET user_type_id = :userTypeId WHERE id = :userId;
+                UPDATE user_accounts SET active = :active
+                  WHERE id = (SELECT user_account_id FROM users WHERE id = :userId)
+                """,
+                new MapSqlParameterSource()
+                        .addValue("userId", userId).addValue("active", active).addValue("userTypeId", userTypeId));
     }
 }

@@ -48,6 +48,7 @@ export function Navbar() {
         {isAuthenticated ? (
           <>
             <Link to="/orders" className="text-gray-600 hover:text-gray-900">Orders</Link>
+            <Link to="/profile" className="text-gray-600 hover:text-gray-900">Profile</Link>
             {isAdmin() && (
               <Link to="/admin" className="text-gray-600 hover:text-gray-900">Admin</Link>
             )}
