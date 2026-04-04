@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: shoppingcart
+      POSTGRES_USER: shoppingcart
+      POSTGRES_PASSWORD: shoppingcart
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/shoppingcart
+      DB_USERNAME: shoppingcart
+      DB_PASSWORD: shoppingcart
+      JWT_SECRET: change-me-in-development-at-least-256-bits-long-secret-key
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
