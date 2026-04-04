@@ -15,6 +15,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -42,8 +43,12 @@ public class SecurityConfig {
             // (readable by JavaScript), and the client (axios) echoes it back as the
             // X-XSRF-TOKEN request header. Login and register are excluded because no
             // authenticated session exists yet and there is nothing to forge.
+            // CsrfTokenRequestAttributeHandler (plain, not XOR) is used so the raw
+            // cookie value is compared directly with the X-XSRF-TOKEN header — the
+            // approach that axios expects out of the box.
             .csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
                 .ignoringRequestMatchers(
                     "/api/v1/auth/login",
                     "/api/v1/auth/register"

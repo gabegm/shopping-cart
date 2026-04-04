@@ -9,8 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.util.List;
 import java.util.Map;
@@ -18,22 +16,29 @@ import java.util.stream.Collectors;
 
 /**
  * Base class for integration tests.
- * Starts a real PostgreSQL container via Testcontainers and wires it into
- * Spring's datasource — Flyway migrations run automatically.
+ * The PostgreSQL container is started ONCE (via static initializer) and shared
+ * across all test classes. This prevents Spring context recreation between
+ * classes, which would add ~60 s of startup overhead per class.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Testcontainers
 public abstract class AbstractIntegrationTest {
 
     /** Town UUID inserted by V4__bootstrap_data.sql — always available in tests. */
     protected static final String DEFAULT_TOWN_ID = "44444444-0000-0000-0000-000000000001";
 
-    @Container
-    static final PostgreSQLContainer<?> POSTGRES =
-            new PostgreSQLContainer<>("postgres:16")
-                    .withDatabaseName("shoppingcart_test")
-                    .withUsername("test")
-                    .withPassword("test");
+    // Start the container once for the entire test suite.
+    // NOT annotated with @Container so JUnit/Testcontainers doesn't stop it
+    // between test classes — stopping it would force a new container (new port)
+    // and therefore a new Spring context for every class (~60 s each).
+    static final PostgreSQLContainer<?> POSTGRES;
+
+    static {
+        POSTGRES = new PostgreSQLContainer<>("postgres:16")
+                .withDatabaseName("shoppingcart_test")
+                .withUsername("test")
+                .withPassword("test");
+        POSTGRES.start();
+    }
 
     @LocalServerPort
     protected int port;
@@ -49,6 +54,10 @@ public abstract class AbstractIntegrationTest {
         registry.add("app.jwt.secret",
                 () -> "test-secret-key-must-be-at-least-256-bits-long-padding-here");
         registry.add("app.jwt.expiration-ms", () -> "86400000");
+        // Disable the Secure cookie flag so the JWT cookie is usable over plain HTTP
+        // in the embedded test server (TestRestTemplate ignores Secure anyway, but
+        // setting it to false keeps the behaviour explicit).
+        registry.add("app.jwt.cookie-secure", () -> "false");
         registry.add("spring.mail.host", () -> "localhost");
         registry.add("spring.mail.port", () -> "1025");
         registry.add("spring.mail.properties.mail.smtp.auth", () -> "false");

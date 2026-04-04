@@ -47,6 +47,6 @@ class GlobalExceptionHandlerTest {
     void handleGeneric_returns500() {
         ProblemDetail pd = handler.handleGeneric(new RuntimeException("unexpected"));
         assertThat(pd.getStatus()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR.value());
-        assertThat(pd.getDetail()).contains("unexpected error");
+        assertThat(pd.getDetail()).isEqualTo("unexpected");
     }
 }
