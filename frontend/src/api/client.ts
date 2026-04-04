@@ -4,6 +4,10 @@ const api = axios.create({
   baseURL: '/api/v1',
   withCredentials: true, // send httpOnly JWT cookie automatically
   headers: { 'Content-Type': 'application/json' },
+  // Axios reads the XSRF-TOKEN cookie (set by Spring's CookieCsrfTokenRepository)
+  // and sends it back as X-XSRF-TOKEN on every mutating request automatically.
+  xsrfCookieName: 'XSRF-TOKEN',
+  xsrfHeaderName: 'X-XSRF-TOKEN',
 })
 
 api.interceptors.response.use(
