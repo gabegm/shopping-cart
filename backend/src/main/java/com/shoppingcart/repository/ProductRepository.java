@@ -48,8 +48,7 @@ public class ProductRepository {
     }
 
     public Optional<ProductResponse> findByIdAsResponse(UUID id, UUID userTypeId) {
-        String sql = loadSql("sql/products_list.sql")
-                .replace("WHERE p.active = true", "WHERE p.active = true AND p.id = :id");
+        String sql = loadSql("sql/product_by_id.sql");
         return jdbc.query(sql,
                 Map.of("id", id, "userTypeId", userTypeId),
                 productResponseMapper()).stream().findFirst();

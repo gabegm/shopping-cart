@@ -10,6 +10,7 @@ import com.shoppingcart.model.UserAccount;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -59,6 +60,17 @@ public class UserRepository {
         String sql = "SELECT COUNT(*) FROM user_accounts WHERE username = :username";
         Integer count = jdbc.queryForObject(sql, Map.of("username", username), Integer.class);
         return count != null && count > 0;
+    }
+
+    public Optional<UUID> findIdByUsername(String username) {
+        String sql = """
+                SELECT u.id FROM users u
+                JOIN user_accounts ua ON ua.id = u.user_account_id
+                WHERE ua.username = :username
+                """;
+        return jdbc.query(sql, Map.of("username", username),
+                (rs, rn) -> rs.getObject("id", UUID.class))
+                .stream().findFirst();
     }
 
     public boolean existsByEmail(String email) {
@@ -243,13 +255,18 @@ public class UserRepository {
         });
     }
 
+    @Transactional
     public void updateUserAdmin(UUID userId, boolean active, UUID userTypeId) {
+        jdbc.update("UPDATE users SET user_type_id = :userTypeId WHERE id = :userId",
+                new MapSqlParameterSource()
+                        .addValue("userId", userId)
+                        .addValue("userTypeId", userTypeId));
         jdbc.update("""
-                UPDATE users SET user_type_id = :userTypeId WHERE id = :userId;
                 UPDATE user_accounts SET active = :active
                   WHERE id = (SELECT user_account_id FROM users WHERE id = :userId)
                 """,
                 new MapSqlParameterSource()
-                        .addValue("userId", userId).addValue("active", active).addValue("userTypeId", userTypeId));
+                        .addValue("userId", userId)
+                        .addValue("active", active));
     }
 }

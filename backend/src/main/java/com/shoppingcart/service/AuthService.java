@@ -98,7 +98,7 @@ public class AuthService {
         cookie.setHttpOnly(true);
         cookie.setPath("/");
         cookie.setMaxAge((int) (jwtProperties.expirationMs() / 1000));
-        // cookie.setSecure(true); — enable in production (requires HTTPS)
+        cookie.setSecure(jwtProperties.cookieSecure());
         response.addCookie(cookie);
     }
 }

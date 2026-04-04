@@ -102,20 +102,32 @@ public class OrderRepository {
 
     @Transactional
     public OrderResponse createFromCart(UUID userId, List<CartItemResponse> cartItems) {
-        int nextNumber = nextOrderNumber();
         UUID orderId = UUID.randomUUID();
 
+        // number is now populated by the order_number_seq DEFAULT
         jdbc.update("""
-                INSERT INTO orders (id, date, status, number, user_id)
-                VALUES (:id, :date, 'PENDING', :number, :userId)
+                INSERT INTO orders (id, date, status, user_id)
+                VALUES (:id, :date, 'PENDING', :userId)
                 """,
                 new MapSqlParameterSource()
                         .addValue("id", orderId)
                         .addValue("date", LocalDate.now())
-                        .addValue("number", nextNumber)
                         .addValue("userId", userId));
 
         for (CartItemResponse item : cartItems) {
+            // Decrement stock atomically; abort if insufficient quantity remains
+            int updated = jdbc.update("""
+                    UPDATE products SET quantity = quantity - :qty
+                    WHERE id = :productId AND quantity >= :qty
+                    """,
+                    new MapSqlParameterSource()
+                            .addValue("qty", item.quantity())
+                            .addValue("productId", item.productId()));
+            if (updated == 0) {
+                throw new IllegalStateException(
+                        "Insufficient stock for product " + item.productId());
+            }
+
             jdbc.update("""
                     INSERT INTO order_details
                         (id, product_quantity, product_price, product_vat_rate, order_id, product_id)
@@ -134,12 +146,6 @@ public class OrderRepository {
 
         return findByIdAndUserId(orderId, userId)
                 .orElseThrow(() -> new IllegalStateException("Order not found after creation"));
-    }
-
-    private int nextOrderNumber() {
-        Integer max = jdbc.queryForObject(
-                "SELECT COALESCE(MAX(number), 0) + 1 FROM orders", Map.of(), Integer.class);
-        return max != null ? max : 1;
     }
 
     // ---- private helpers ----

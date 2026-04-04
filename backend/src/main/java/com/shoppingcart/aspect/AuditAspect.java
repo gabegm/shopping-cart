@@ -1,7 +1,7 @@
 package com.shoppingcart.aspect;
 
 import com.shoppingcart.repository.AuditRepository;
-import com.shoppingcart.service.CurrentUserResolver;
+import com.shoppingcart.repository.UserRepository;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.Aspect;
@@ -19,9 +19,11 @@ import java.util.UUID;
 public class AuditAspect {
 
     private final AuditRepository auditRepository;
+    private final UserRepository  userRepository;
 
-    public AuditAspect(AuditRepository auditRepository) {
+    public AuditAspect(AuditRepository auditRepository, UserRepository userRepository) {
         this.auditRepository = auditRepository;
+        this.userRepository  = userRepository;
     }
 
     @AfterReturning(
@@ -36,25 +38,18 @@ public class AuditAspect {
             var auth = SecurityContextHolder.getContext().getAuthentication();
             if (auth == null || !auth.isAuthenticated()) return;
 
-            String className  = jp.getTarget().getClass().getSimpleName();
-            String methodName = jp.getSignature().getName();
+            String className   = jp.getTarget().getClass().getSimpleName();
+            String methodName  = jp.getSignature().getName();
             String description = className + "." + methodName;
 
-            // Resolve userId if possible — fall back to null for system actions
             UUID userId = null;
             try {
-                // Only resolve when a real user principal is present (not anon)
                 if (!"anonymousUser".equals(auth.getPrincipal())) {
-                    userId = resolveUserId(auth.getName());
+                    userId = userRepository.findIdByUsername(auth.getName()).orElse(null);
                 }
             } catch (Exception ignored) { /* non-critical */ }
 
             auditRepository.create(description, className, userId);
         } catch (Exception ignored) { /* never break the request */ }
-    }
-
-    private UUID resolveUserId(String username) {
-        // best-effort: AuditRepository.create accepts nullable userId
-        return null;
     }
 }

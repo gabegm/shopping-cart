@@ -20,7 +20,8 @@ class RateLimitFilterTest {
 
     @BeforeEach
     void setUp() {
-        filter = new RateLimitFilter();
+        // No trusted proxies — XFF is ignored, remoteAddr is used directly
+        filter = new RateLimitFilter("");
     }
 
     private MockHttpServletResponse execute(String ip, String path) throws ServletException, IOException {
@@ -58,13 +59,27 @@ class RateLimitFilterTest {
     }
 
     @Test
-    void xForwardedFor_usesFirstIpForBucket() throws Exception {
+    void xForwardedFor_ignoredWhenProxyNotTrusted() throws Exception {
+        // With no trusted proxies configured, XFF header must be ignored
+        // and remoteAddr (10.0.0.1) is used as the rate-limit key
         var req = new MockHttpServletRequest("POST", "/api/v1/auth/login");
         req.setServletPath("/api/v1/auth/login");
         req.addHeader("X-Forwarded-For", "203.0.113.5, 10.0.0.1");
         req.setRemoteAddr("10.0.0.1");
         var res = new MockHttpServletResponse();
         filter.doFilter(req, res, new MockFilterChain());
+        assertThat(res.getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    void xForwardedFor_usedWhenProxyIsTrusted() throws Exception {
+        var trustedFilter = new RateLimitFilter("10.0.0.0/8");
+        var req = new MockHttpServletRequest("POST", "/api/v1/auth/login");
+        req.setServletPath("/api/v1/auth/login");
+        req.addHeader("X-Forwarded-For", "203.0.113.5, 10.0.0.1");
+        req.setRemoteAddr("10.0.0.1");
+        var res = new MockHttpServletResponse();
+        trustedFilter.doFilter(req, res, new MockFilterChain());
         assertThat(res.getStatus()).isEqualTo(200);
     }
 
