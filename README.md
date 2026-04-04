@@ -65,7 +65,7 @@ docker compose up --build
 docker compose --profile dev up --build
 ```
 
-The app will be available at **http://localhost:5173** (frontend) and **http://localhost:8080** (API).
+The app will be available at **http://localhost:5173** (frontend) and **http://localhost:8081** (API).
 
 ### Run locally (without Docker)
 
