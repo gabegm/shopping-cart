@@ -21,8 +21,8 @@ export function LoginPage() {
       })
       setAuth(res.username, res.roles)
       navigate('/')
-    } catch {
-      setError('Invalid username or password')
+    } catch (err: any) {
+      setError(err?.response?.data?.detail ?? 'Invalid username or password')
     } finally {
       setLoading(false)
     }
