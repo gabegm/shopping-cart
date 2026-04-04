@@ -171,6 +171,21 @@ Key variables:
 
 ---
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Home](docs/screenshots/home.png) | ![Products](docs/screenshots/products.png) |
+| *Home — carousel & featured products* | *Products — category sidebar & grid* |
+| ![Product detail](docs/screenshots/product.png) | ![Cart](docs/screenshots/cart.png) |
+| *Product detail — pricing, reviews & add to cart* | *Cart — item management* |
+| ![Orders](docs/screenshots/orders.png) | ![Profile](docs/screenshots/profile.png) |
+| *Order history* | *User profile* |
+| ![Login](docs/screenshots/login.png) | ![Register](docs/screenshots/register.png) |
+| *Sign in* | *Register* |
+
+---
+
 ## Migration
 
 This project was migrated from ASP.NET MVC 5 / .NET Framework 4.5. See [`MIGRATION_PLAN.md`](./MIGRATION_PLAN.md) for the rationale, technology comparison, and phased approach.
