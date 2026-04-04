@@ -75,7 +75,7 @@ const crud = <T, R = Partial<T>>(path: string) => ({
 export const adminApi = {
   products: {
     ...crud<AdminProduct, AdminProductRequest>('/products'),
-    list: () => api.get<{ content: AdminProduct[] }>(a('/products')).then(r => r.data.content),
+    list: () => api.get<{ items: AdminProduct[] }>(a('/products')).then(r => r.data.items),
   },
   categories:crud<AdminCategory, AdminCategoryRequest>('/categories'),
   users: {
@@ -83,7 +83,7 @@ export const adminApi = {
     update: (id: string, data: AdminUserRequest) => api.put<AdminUser>(a(`/users/${id}`), data).then(r => r.data),
   },
   orders: {
-    list:         ()           => api.get<{ content: AdminOrder[] }>(a('/orders')).then(r => r.data.content),
+    list:         ()           => api.get<{ items: AdminOrder[] }>(a('/orders')).then(r => r.data.items),
     get:          (id: string) => api.get<AdminOrder>(a(`/orders/${id}`)).then(r => r.data),
     updateStatus: (id: string, status: string) =>
       api.put(a(`/orders/${id}/status`), { status }),
@@ -96,7 +96,7 @@ export const adminApi = {
   menus:     crud<AdminMenu,     AdminMenuRequest>('/menus'),
   carousel:  crud<AdminCarousel, AdminCarouselRequest>('/carousel'),
   reviews: {
-    list:      ()                               => api.get<{ content: AdminReview[] }>(a('/reviews')).then(r => r.data.content),
+    list:      ()                               => api.get<{ items: AdminReview[] }>(a('/reviews')).then(r => r.data.items),
     setActive: (id: string, active: boolean)    => api.put(a(`/reviews/${id}/active`), { active }),
     remove:    (id: string)                     => api.delete(a(`/reviews/${id}`)),
   },
