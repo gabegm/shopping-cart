@@ -16,7 +16,8 @@ FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
 # Non-root user for security
-RUN addgroup -S spring && adduser -S spring -G spring
+RUN apk add --no-cache curl \
+ && addgroup -S spring && adduser -S spring -G spring
 USER spring
 
 COPY --from=builder /app/build/libs/*.jar app.jar
