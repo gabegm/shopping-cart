@@ -7,11 +7,26 @@ import { authApi } from '../../api/auth'
 import { getMenuTree } from '../../api/content'
 import type { MenuTreeResponse } from '../../types'
 
+/** Map legacy ASP.NET MVC controller/action names to React Router paths. */
+function resolveMenuPath(item: MenuTreeResponse): string {
+  const { id, controllerName, actionName } = item
+  switch (controllerName) {
+    case 'Products':
+      return actionName === 'Category' ? `/products?category=${id}` : '/products'
+    case 'Order':
+      return '/orders'
+    case 'User':
+      return '/profile'
+    default:
+      return `/${id}`
+  }
+}
+
 function MenuDropdown({ item }: { item: MenuTreeResponse }) {
   const [open, setOpen] = useState(false)
   if (item.children.length === 0) {
     return (
-      <Link to={`/products?category=${item.id}`} className="text-gray-600 hover:text-gray-900 text-sm">
+      <Link to={resolveMenuPath(item)} className="text-gray-600 hover:text-gray-900 text-sm">
         {item.name}
       </Link>
     )
@@ -24,7 +39,7 @@ function MenuDropdown({ item }: { item: MenuTreeResponse }) {
       {open && (
         <div className="absolute top-full left-0 bg-white border border-gray-200 rounded shadow-lg z-50 min-w-[160px] py-1">
           {item.children.map(child => (
-            <Link key={child.id} to={`/products?category=${child.id}`}
+            <Link key={child.id} to={resolveMenuPath(child)}
               className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
               {child.name}
             </Link>
