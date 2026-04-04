@@ -39,8 +39,8 @@ Spring Boot maps naturally onto the existing 3-layer architecture (Controller �
 │        Spring Boot API (Backend)        │
 │  Spring MVC (REST Controllers)          │
 │  Spring Security (JWT Auth)             │
-│  Spring Data JPA (Repository Layer)     │
-│  Hibernate ORM                          │
+│  Spring JDBC (NamedParameterJdbcTemplate│
+│  Raw SQL — no ORM, no Hibernate)        │
 └────────────────┬────────────────────────┘
                  │ JDBC
 ┌────────────────▼────────────────────────┐
@@ -55,13 +55,13 @@ Spring Boot maps naturally onto the existing 3-layer architecture (Controller �
 
 | Old (ASP.NET MVC 5) | New (Spring Boot + React) |
 |---|---|
-| `CommonLayer/` — EF entities + ViewModels | JPA `@Entity` classes + DTO records |
-| `DataLayer/` — DA* classes with LINQ | Spring Data `@Repository` interfaces + JPQL |
+| `CommonLayer/` — EF entities + ViewModels | Plain Java model classes + DTO records |
+| `DataLayer/` — DA* classes with LINQ | Spring `@Repository` classes with `NamedParameterJdbcTemplate` + raw SQL |
 | `BusinessLayer/` — BL* service classes | Spring `@Service` classes |
 | MVC Controllers (`*Controller.cs`) | Spring `@RestController` classes |
 | Razor Views (`.cshtml`) | React components + pages |
 | `Web.config` / `Global.asax` | `application.yml` + Spring Boot auto-config |
-| Entity Framework 6 DbContext | Spring Data JPA + Hibernate |
+| Entity Framework 6 DbContext | `NamedParameterJdbcTemplate` + `RowMapper` / `ResultSetExtractor` |
 | Forms Authentication + DB roles | Spring Security + JWT (stateless) |
 | SQL Server Express | PostgreSQL |
 | Bootstrap 3 + jQuery | React + Tailwind CSS |
@@ -69,6 +69,8 @@ Spring Boot maps naturally onto the existing 3-layer architecture (Controller �
 ---
 
 ## Entity Model Mapping
+
+All entities are represented as plain Java classes (no ORM annotations). Each has a corresponding `RowMapper<T>` for JDBC result mapping.
 
 | ASP.NET Entity | JPA Entity | Notes |
 |---|---|---|
@@ -93,11 +95,26 @@ Spring Boot maps naturally onto the existing 3-layer architecture (Controller �
 
 ### Backend — Spring Boot
 
-- [ ] Project scaffolding (Spring Initializr: Web, Security, Data JPA, Validation, Mail)
+- [ ] Project scaffolding (Spring Initializr: Web, Security, **JDBC**, Validation, Mail)
 - [ ] `application.yml` with environment-based profiles (`dev`, `prod`)
-- [ ] JPA entities for all 17 domain objects
-- [ ] Flyway or Liquibase database migrations (schema + seed data)
-- [ ] Spring Data repositories for all entities
+- [ ] Plain Java model classes for all 17 domain objects (no ORM annotations)
+- [ ] `RowMapper<T>` implementations for each model (mapping `ResultSet` → object)
+- [ ] `ResultSetExtractor<T>` for complex multi-join queries (e.g. product with price + sale + reviews)
+- [ ] Flyway database migrations (schema + seed data)
+- [ ] Repository layer — one `@Repository` class per domain using `NamedParameterJdbcTemplate`:
+  - [ ] `ProductRepository` — CRUD + joins with Category, Sale, ProductPrice, Review
+  - [ ] `CategoryRepository`
+  - [ ] `CartRepository` — add/remove/update items, fetch with product info
+  - [ ] `OrderRepository` + `OrderItemRepository`
+  - [ ] `UserRepository` — lookup by username/email, merge User + UserAccount
+  - [ ] `RoleRepository` — fetch roles by user ID
+  - [ ] `ReviewRepository`
+  - [ ] `SaleRepository`
+  - [ ] `ProductPriceRepository` — tiered pricing by UserType
+  - [ ] `AuditRepository`
+  - [ ] `MenuRepository`
+  - [ ] `CarouselRepository`
+  - [ ] `CountryRepository`, `TownRepository`
 - [ ] Service layer — one `@Service` per business domain:
   - [ ] `ProductService` — CRUD, filtering, search
   - [ ] `CategoryService`
@@ -129,7 +146,7 @@ Spring Boot maps naturally onto the existing 3-layer architecture (Controller �
 - [ ] DTO layer with validation (`@Valid`, Jakarta Bean Validation)
 - [ ] CORS configuration for React frontend
 - [ ] Unit tests (JUnit 5 + Mockito) for services
-- [ ] Integration tests (Spring Boot Test + Testcontainers for PostgreSQL)
+- [ ] Integration tests (Spring Boot Test + Testcontainers for PostgreSQL, testing SQL queries directly)
 
 ### Frontend — React
 
@@ -182,18 +199,19 @@ backend/
 ├── src/
 │   ├── main/
 │   │   ├── java/com/shoppingcart/
-│   │   │   ├── config/          # Security, CORS, etc.
+│   │   │   ├── config/          # Security, CORS, JDBC DataSource config
 │   │   │   ├── controller/      # REST controllers
 │   │   │   ├── service/         # Business logic
-│   │   │   ├── repository/      # Spring Data JPA interfaces
-│   │   │   ├── entity/          # JPA entities
+│   │   │   ├── repository/      # NamedParameterJdbcTemplate repositories
+│   │   │   ├── model/           # Plain Java model classes (no ORM annotations)
+│   │   │   ├── mapper/          # RowMapper<T> and ResultSetExtractor<T> implementations
 │   │   │   ├── dto/             # Request/response DTOs
 │   │   │   ├── exception/       # Custom exceptions + handler
 │   │   │   └── ShoppingCartApplication.java
 │   │   └── resources/
 │   │       ├── application.yml
 │   │       ├── application-dev.yml
-│   │       └── db/migration/    # Flyway scripts
+│   │       └── db/migration/    # Flyway SQL scripts
 │   └── test/
 ├── pom.xml
 └── Dockerfile
@@ -266,8 +284,9 @@ frontend/
 | Password migration | BCrypt re-hash on first login | Existing hash algorithm unknown; safe migration path |
 | API versioning | `/api/v1/` prefix from the start | Forward compatibility |
 | File uploads (product images) | Object storage (S3 or MinIO) | Stateless backend, scalable |
-| Search | PostgreSQL full-text search first | Avoids Elasticsearch complexity at this scale |
-| Audit logging | Spring AOP `@Around` advice | Non-intrusive, decoupled from business logic |
+| Search | PostgreSQL full-text search (`tsvector`/`tsquery`) in raw SQL | Full control, no extra dependencies |
+| Audit logging | Spring AOP `@Around` advice calling `AuditRepository` | Non-intrusive, decoupled from business logic |
+| SQL management | Raw SQL in `NamedParameterJdbcTemplate` calls; complex queries extracted to `.sql` files in `resources/sql/` | Readable, reviewable, versionable queries |
 
 ---
 
@@ -276,7 +295,7 @@ frontend/
 | Risk | Mitigation |
 |---|---|
 | Password hash incompatibility | Force re-hash on next login; don't block existing users |
-| Business logic in LINQ queries | Carefully port complex joins to JPQL/Criteria API in DataLayer equivalents |
+| Business logic in LINQ queries | Carefully port complex joins to hand-written SQL in repository classes; validate with integration tests |
 | Forms Auth session state | Replace with stateless JWT; test all protected routes thoroughly |
 | SQL Server-specific SQL | Review EF-generated schema for T-SQL idioms before PostgreSQL import |
 | VAT / tiered pricing logic | Write unit tests against old and new implementations before cutover |
@@ -297,4 +316,4 @@ frontend/
 
 *Plan created: 2026-04-04*  
 *Original stack: ASP.NET MVC 5, .NET Framework 4.5, EF 6, SQL Server Express, Bootstrap 3, jQuery*  
-*Target stack: Spring Boot 3, Java 21, Spring Data JPA, PostgreSQL, React 18, TypeScript, Tailwind CSS*
+*Target stack: Spring Boot 3, Java 21, Spring JDBC (`NamedParameterJdbcTemplate`), PostgreSQL, React 18, TypeScript, Tailwind CSS*
