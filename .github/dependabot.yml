@@ -48,6 +48,11 @@ updates:
     labels:
       - "dependencies"
       - "javascript"
+    ignore:
+      # eslint-plugin-react-hooks does not yet support eslint 10.x;
+      # keep eslint on 9.x until the plugin adds support.
+      - dependency-name: "eslint"
+        versions: [">=10"]
     groups:
       # Keep all Vite / build tooling in one PR
       vite-build:
