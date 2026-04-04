@@ -1,0 +1,96 @@
+version: 2
+
+updates:
+  # GitHub Actions — keep workflow action versions up to date
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "dependencies"
+      - "github-actions"
+
+  # Gradle (Java/Spring Boot backend)
+  - package-ecosystem: "gradle"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "dependencies"
+      - "java"
+    groups:
+      # Keep all Spring Boot dependencies in sync as a single PR
+      spring-boot:
+        patterns:
+          - "org.springframework.boot*"
+          - "org.springframework*"
+      # Keep all Flyway dependencies together
+      flyway:
+        patterns:
+          - "org.flywaydb*"
+      # Keep JWT dependencies together
+      jwt:
+        patterns:
+          - "io.jsonwebtoken*"
+      # Keep Testcontainers together
+      testcontainers:
+        patterns:
+          - "org.testcontainers*"
+
+  # npm (React/TypeScript frontend)
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "dependencies"
+      - "javascript"
+    groups:
+      # Keep all Vite / build tooling in one PR
+      vite-build:
+        patterns:
+          - "vite"
+          - "@vitejs/*"
+          - "@tailwindcss/*"
+          - "tailwindcss"
+          - "typescript"
+      # Keep React and its ecosystem together
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "react-router-dom"
+          - "@types/react*"
+      # Keep TanStack libraries together
+      tanstack:
+        patterns:
+          - "@tanstack/*"
+      # Keep testing libraries together
+      testing:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+          - "@testing-library/*"
+          - "jsdom"
+
+  # Docker base images
+  - package-ecosystem: "docker"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "dependencies"
+      - "docker"
+
+  - package-ecosystem: "docker"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "dependencies"
+      - "docker"

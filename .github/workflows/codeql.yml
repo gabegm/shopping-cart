@@ -1,0 +1,62 @@
+name: CodeQL Security Scan
+
+on:
+  push:
+    branches: ["migration/spring-boot-react", "main"]
+  pull_request:
+    branches: ["migration/spring-boot-react", "main"]
+  schedule:
+    # Run weekly on Wednesdays at 03:00 UTC regardless of push activity
+    - cron: "0 3 * * 3"
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: java-kotlin
+            build-mode: manual
+          - language: javascript-typescript
+            build-mode: none
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 21 (Java scan only)
+        if: matrix.language == 'java-kotlin'
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: temurin
+          cache: gradle
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          # Include security-extended queries for broader vulnerability detection
+          queries: security-extended
+
+      - name: Build backend for analysis (Java scan only)
+        if: matrix.language == 'java-kotlin'
+        working-directory: backend
+        run: ./gradlew classes testClasses --no-daemon -q
+        env:
+          # Dummy values — no real DB needed for compilation
+          DB_URL: jdbc:postgresql://localhost:5432/shoppingcart
+          DB_USERNAME: ci
+          DB_PASSWORD: ci
+          JWT_SECRET: codeql-dummy-secret-key-must-be-at-least-256-bits-long
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
