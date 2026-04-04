@@ -37,3 +37,6 @@ management:
   endpoint:
     health:
       show-details: never
+  health:
+    mail:
+      enabled: false   # Mail is optional (dev only); don't gate service health on it
