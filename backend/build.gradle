@@ -18,6 +18,10 @@ repositories {
     mavenCentral()
 }
 
+configurations {
+    mockitoAgent
+}
+
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-security'
@@ -39,6 +43,7 @@ dependencies {
     testImplementation 'org.springframework.security:spring-security-test'
     testImplementation 'org.testcontainers:junit-jupiter'
     testImplementation 'org.testcontainers:postgresql'
+    mockitoAgent('org.mockito:mockito-core') { transitive = false }
 }
 
 dependencyManagement {
@@ -48,6 +53,7 @@ dependencyManagement {
 }
 
 test {
+    jvmArgs "-javaagent:${configurations.mockitoAgent.asPath}"
     useJUnitPlatform {
         excludeTags 'integration'   // unit tests only by default
     }
@@ -58,6 +64,7 @@ test {
 tasks.register('integrationTest', Test) {
     description = 'Runs integration tests (requires Docker for Testcontainers).'
     group = 'verification'
+    jvmArgs "-javaagent:${configurations.mockitoAgent.asPath}"
     useJUnitPlatform {
         includeTags 'integration'
     }
