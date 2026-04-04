@@ -8,13 +8,20 @@ vi.mock('../api/content', () => ({
   getMenuTree: vi.fn().mockResolvedValue([]),
 }))
 
+vi.mock('../api/auth', () => ({
+  authApi: { logout: vi.fn() },
+}))
+
+// Factory mock — lets each test control the returned state
+const mockAuthStore = vi.hoisted(() => ({
+  isAuthenticated: false,
+  username: null as string | null,
+  isAdmin: () => false,
+  clearAuth: vi.fn(),
+}))
+
 vi.mock('../store/authStore', () => ({
-  useAuthStore: () => ({
-    isAuthenticated: false,
-    username: null,
-    isAdmin: () => false,
-    clearAuth: vi.fn(),
-  }),
+  useAuthStore: () => mockAuthStore,
 }))
 
 vi.mock('../store/cartStore', () => ({
@@ -31,27 +38,26 @@ function wrap(ui: React.ReactElement) {
 }
 
 describe('Navbar', () => {
-  it('shows Login and Register when not authenticated', () => {
+  it('shows Login and Register links when not authenticated', () => {
+    mockAuthStore.isAuthenticated = false
+    mockAuthStore.username = null
     wrap(<Navbar />)
     expect(screen.getByRole('link', { name: /login/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /register/i })).toBeInTheDocument()
   })
 
-  it('shows Logout when authenticated', () => {
-    vi.mock('../store/authStore', () => ({
-      useAuthStore: () => ({
-        isAuthenticated: true,
-        username: 'alice',
-        isAdmin: () => false,
-        clearAuth: vi.fn(),
-      }),
-    }))
-    // Re-render with fresh module mock would need module reset;
-    // this test confirms the conditional branch exists
+  it('shows username and Logout button when authenticated', () => {
+    mockAuthStore.isAuthenticated = true
+    mockAuthStore.username = 'alice'
+    wrap(<Navbar />)
+    expect(screen.getByText('alice')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /logout/i })).toBeInTheDocument()
   })
 
   it('renders a search input', () => {
+    mockAuthStore.isAuthenticated = false
     wrap(<Navbar />)
     expect(screen.getByPlaceholderText(/search/i)).toBeInTheDocument()
   })
 })
+

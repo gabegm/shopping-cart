@@ -33,19 +33,25 @@ jobs:
           java-version: "21"
           distribution: temurin
           cache: gradle
-      - name: Build & test
+      - name: Build & test (unit tests only)
         env:
           DB_URL: jdbc:postgresql://localhost:5432/shoppingcart_test
           DB_USERNAME: shoppingcart
           DB_PASSWORD: shoppingcart
           JWT_SECRET: ci-test-secret-key-must-be-at-least-256-bits-long-padding-here
-        run: ./gradlew build
+        run: ./gradlew build jacocoTestReport
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: backend-test-report
           path: backend/build/reports/tests/test/
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend/build/reports/jacoco/test/html/
 
   frontend:
     name: Frontend — build & test
