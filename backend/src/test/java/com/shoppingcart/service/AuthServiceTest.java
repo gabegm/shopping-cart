@@ -19,6 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
@@ -55,6 +56,7 @@ class AuthServiceTest {
     void setupJwt() {
         when(jwtProperties.cookieName()).thenReturn("jwt");
         when(jwtProperties.expirationMs()).thenReturn(86_400_000L);
+        when(jwtProperties.cookieSecure()).thenReturn(false);
     }
 
     // ── login ─────────────────────────────────────────────────────────────────
@@ -72,7 +74,8 @@ class AuthServiceTest {
 
         assertThat(res.username()).isEqualTo("alice");
         assertThat(res.roles()).containsExactly("USR");
-        verify(response).addCookie(argThat(c -> c.getName().equals("jwt") && c.isHttpOnly()));
+        verify(response).addHeader(eq(HttpHeaders.SET_COOKIE),
+                argThat(h -> h.contains("jwt=") && h.contains("HttpOnly") && h.contains("SameSite=Strict")));
     }
 
     @Test
@@ -156,7 +159,7 @@ class AuthServiceTest {
     void logout_clearsCookieWithZeroMaxAge() {
         authService.logout(response);
 
-        verify(response).addCookie(argThat(c ->
-                c.getName().equals("jwt") && c.getMaxAge() == 0 && c.isHttpOnly()));
+        verify(response).addHeader(eq(HttpHeaders.SET_COOKIE),
+                argThat(h -> h.contains("jwt=") && h.contains("Max-Age=0") && h.contains("HttpOnly")));
     }
 }

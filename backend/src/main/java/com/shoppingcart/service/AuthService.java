@@ -9,8 +9,9 @@ import com.shoppingcart.exception.BadRequestException;
 import com.shoppingcart.model.Role;
 import com.shoppingcart.model.UserAccount;
 import com.shoppingcart.repository.UserRepository;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -86,19 +87,24 @@ public class AuthService {
     }
 
     public void logout(HttpServletResponse response) {
-        Cookie cookie = new Cookie(jwtProperties.cookieName(), "");
-        cookie.setHttpOnly(true);
-        cookie.setPath("/");
-        cookie.setMaxAge(0);
-        response.addCookie(cookie);
+        ResponseCookie cookie = ResponseCookie.from(jwtProperties.cookieName(), "")
+                .httpOnly(true)
+                .path("/")
+                .maxAge(0)
+                .secure(jwtProperties.cookieSecure())
+                .sameSite("Strict")
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
     private void addJwtCookie(HttpServletResponse response, String token) {
-        Cookie cookie = new Cookie(jwtProperties.cookieName(), token);
-        cookie.setHttpOnly(true);
-        cookie.setPath("/");
-        cookie.setMaxAge((int) (jwtProperties.expirationMs() / 1000));
-        cookie.setSecure(jwtProperties.cookieSecure());
-        response.addCookie(cookie);
+        ResponseCookie cookie = ResponseCookie.from(jwtProperties.cookieName(), token)
+                .httpOnly(true)
+                .path("/")
+                .maxAge(jwtProperties.expirationMs() / 1000)
+                .secure(jwtProperties.cookieSecure())
+                .sameSite("Strict")
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 }
