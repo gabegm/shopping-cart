@@ -1,4 +1,4 @@
-package com.shoppingcart;
+package com.shoppingcart.controller;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;

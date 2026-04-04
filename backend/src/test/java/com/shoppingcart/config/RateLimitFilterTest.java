@@ -1,4 +1,4 @@
-package com.shoppingcart;
+package com.shoppingcart.config;
 
 import com.shoppingcart.config.RateLimitFilter;
 import jakarta.servlet.FilterChain;

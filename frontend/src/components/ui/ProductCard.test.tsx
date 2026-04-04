@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { ProductCard } from '../components/ui/ProductCard'
-import type { ProductResponse } from '../types'
+import { ProductCard } from './ProductCard'
+import type { ProductResponse } from '../../types'
 
 const mockProduct: ProductResponse = {
   id: '00000000-0000-0000-0000-000000000001',

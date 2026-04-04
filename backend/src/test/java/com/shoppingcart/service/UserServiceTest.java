@@ -1,4 +1,4 @@
-package com.shoppingcart;
+package com.shoppingcart.service;
 
 import com.shoppingcart.dto.request.UpdateProfileRequest;
 import com.shoppingcart.dto.response.UserProfileResponse;

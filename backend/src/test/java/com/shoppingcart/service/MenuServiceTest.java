@@ -1,4 +1,4 @@
-package com.shoppingcart;
+package com.shoppingcart.service;
 
 import com.shoppingcart.dto.response.MenuTreeResponse;
 import com.shoppingcart.model.Menu;

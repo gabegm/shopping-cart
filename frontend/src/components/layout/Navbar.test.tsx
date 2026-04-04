@@ -3,10 +3,10 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Navbar } from '../components/layout/Navbar'
+import { Navbar } from './Navbar'
 
-vi.mock('../api/content', () => ({ getMenuTree: vi.fn().mockResolvedValue([]) }))
-vi.mock('../api/auth',    () => ({ authApi: { logout: vi.fn().mockResolvedValue(undefined) } }))
+vi.mock('../../api/content', () => ({ getMenuTree: vi.fn().mockResolvedValue([]) }))
+vi.mock('../../api/auth',    () => ({ authApi: { logout: vi.fn().mockResolvedValue(undefined) } }))
 
 const mockNavigate  = vi.fn()
 
@@ -17,8 +17,8 @@ const mockAuthStore = vi.hoisted(() => ({
   clearAuth: vi.fn(),
 }))
 
-vi.mock('../store/authStore', () => ({ useAuthStore: () => mockAuthStore }))
-vi.mock('../store/cartStore', () => ({ useCartStore: () => 0 }))
+vi.mock('../../store/authStore', () => ({ useAuthStore: () => mockAuthStore }))
+vi.mock('../../store/cartStore', () => ({ useCartStore: () => 0 }))
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router-dom')>()
   return { ...actual, useNavigate: () => mockNavigate }

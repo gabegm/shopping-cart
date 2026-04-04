@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { StarRating } from '../components/ui/StarRating'
+import { StarRating } from './StarRating'
 
 describe('StarRating', () => {
   it('renders 5 stars total', () => {

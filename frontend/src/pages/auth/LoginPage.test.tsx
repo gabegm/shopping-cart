@@ -3,14 +3,14 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { LoginPage } from '../pages/auth/LoginPage'
+import { LoginPage } from './LoginPage'
 
 const mockLogin  = vi.fn()
 const mockSetAuth = vi.fn()
 const mockNavigate = vi.fn()
 
-vi.mock('../api/auth', () => ({ authApi: { login: (...args: unknown[]) => mockLogin(...args) } }))
-vi.mock('../store/authStore', () => ({ useAuthStore: (sel: (s: any) => any) => sel({ setAuth: mockSetAuth, isAuthenticated: false }) }))
+vi.mock('../../api/auth', () => ({ authApi: { login: (...args: unknown[]) => mockLogin(...args) } }))
+vi.mock('../../store/authStore', () => ({ useAuthStore: (sel: (s: any) => any) => sel({ setAuth: mockSetAuth, isAuthenticated: false }) }))
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router-dom')>()
   return { ...actual, useNavigate: () => mockNavigate }

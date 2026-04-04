@@ -1,4 +1,4 @@
-package com.shoppingcart;
+package com.shoppingcart.service;
 
 import com.shoppingcart.config.JwtProperties;
 import com.shoppingcart.config.JwtTokenProvider;

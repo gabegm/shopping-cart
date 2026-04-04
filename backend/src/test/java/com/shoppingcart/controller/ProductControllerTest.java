@@ -1,4 +1,4 @@
-package com.shoppingcart;
+package com.shoppingcart.controller;
 
 import com.shoppingcart.dto.response.PageResponse;
 import org.junit.jupiter.api.Tag;
