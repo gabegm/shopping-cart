@@ -2,6 +2,7 @@ package com.shoppingcart.controller;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 
 import java.util.Map;
@@ -26,13 +27,17 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 Map.entry("street",    "Test St"),
                 Map.entry("townId",    DEFAULT_TOWN_ID)
         );
-        ResponseEntity<Map> registerRes = rest.postForEntity(
-                "/api/v1/auth/register", registerBody, Map.class);
+        ResponseEntity<Map> registerRes = rest.post().uri("/api/v1/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(registerBody)
+                .retrieve().toEntity(new ParameterizedTypeReference<>() {});
         assertThat(registerRes.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         var loginBody = Map.of("username", "testuser", "password", "Password1!");
-        ResponseEntity<Map> loginRes = rest.postForEntity(
-                "/api/v1/auth/login", loginBody, Map.class);
+        ResponseEntity<Map> loginRes = rest.post().uri("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(loginBody)
+                .retrieve().toEntity(new ParameterizedTypeReference<>() {});
         assertThat(loginRes.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(loginRes.getBody()).containsKey("username");
         assertThat(loginRes.getBody()).containsKey("roles");
@@ -41,8 +46,10 @@ class AuthControllerTest extends AbstractIntegrationTest {
     @Test
     void login_withWrongPassword_returns400() {
         var loginBody = Map.of("username", "nobody", "password", "wrong");
-        ResponseEntity<Map> res = rest.postForEntity(
-                "/api/v1/auth/login", loginBody, Map.class);
+        ResponseEntity<Map> res = rest.post().uri("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(loginBody)
+                .retrieve().toEntity(new ParameterizedTypeReference<>() {});
         assertThat(res.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
@@ -61,8 +68,14 @@ class AuthControllerTest extends AbstractIntegrationTest {
                 Map.entry("street",    "Test St"),
                 Map.entry("townId",    DEFAULT_TOWN_ID)
         );
-        rest.postForEntity("/api/v1/auth/register", body, Map.class);
-        ResponseEntity<Map> res = rest.postForEntity("/api/v1/auth/register", body, Map.class);
+        rest.post().uri("/api/v1/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body).retrieve().toBodilessEntity();
+        ResponseEntity<Map> res = rest.post().uri("/api/v1/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve().toEntity(new ParameterizedTypeReference<>() {});
         assertThat(res.getStatusCode().is4xxClientError()).isTrue();
     }
 }
+

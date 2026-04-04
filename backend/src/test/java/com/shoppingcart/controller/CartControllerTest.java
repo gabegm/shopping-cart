@@ -3,6 +3,7 @@ package com.shoppingcart.controller;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 
 import java.util.Map;
@@ -21,16 +22,18 @@ class CartControllerTest extends AbstractIntegrationTest {
 
     @Test
     void getCart_whenEmpty_returnsEmptyCart() {
-        var req = new HttpEntity<>(authHeaders);
-        ResponseEntity<Map> res = rest.exchange(
-                "/api/v1/cart", HttpMethod.GET, req, Map.class);
+        ResponseEntity<Map> res = rest.get().uri("/api/v1/cart")
+                .headers(h -> h.addAll(authHeaders))
+                .retrieve().toEntity(new ParameterizedTypeReference<>() {});
         assertThat(res.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(res.getBody()).containsKey("items");
     }
 
     @Test
     void getCart_unauthenticated_returns401() {
-        ResponseEntity<String> res = rest.getForEntity("/api/v1/cart", String.class);
+        ResponseEntity<String> res = rest.get().uri("/api/v1/cart")
+                .retrieve().toEntity(String.class);
         assertThat(res.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 }
+

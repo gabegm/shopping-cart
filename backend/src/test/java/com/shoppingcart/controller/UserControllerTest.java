@@ -3,6 +3,7 @@ package com.shoppingcart.controller;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 
 import java.util.Map;
@@ -21,15 +22,17 @@ class UserControllerTest extends AbstractIntegrationTest {
 
     @Test
     void getProfile_whenAuthenticated_returnsUsernameField() {
-        var req = new HttpEntity<>(authHeaders);
-        ResponseEntity<Map> res = rest.exchange("/api/v1/users/me", HttpMethod.GET, req, Map.class);
+        ResponseEntity<Map> res = rest.get().uri("/api/v1/users/me")
+                .headers(h -> h.addAll(authHeaders))
+                .retrieve().toEntity(new ParameterizedTypeReference<>() {});
         assertThat(res.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(res.getBody()).containsKey("username");
     }
 
     @Test
     void getProfile_whenUnauthenticated_returns401() {
-        ResponseEntity<String> res = rest.getForEntity("/api/v1/users/me", String.class);
+        ResponseEntity<String> res = rest.get().uri("/api/v1/users/me")
+                .retrieve().toEntity(String.class);
         assertThat(res.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
@@ -46,9 +49,13 @@ class UserControllerTest extends AbstractIntegrationTest {
                 "street",    "Main St",
                 "townId",    DEFAULT_TOWN_ID
         );
-        var req = new HttpEntity<>(payload, authHeaders);
-        ResponseEntity<Map> res = rest.exchange("/api/v1/users/me", HttpMethod.PUT, req, Map.class);
+        ResponseEntity<Map> res = rest.put().uri("/api/v1/users/me")
+                .headers(h -> h.addAll(authHeaders))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(payload)
+                .retrieve().toEntity(new ParameterizedTypeReference<>() {});
         assertThat(res.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(res.getBody()).containsEntry("firstName", "Updated");
     }
 }
+
