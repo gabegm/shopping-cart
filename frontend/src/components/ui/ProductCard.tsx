@@ -13,7 +13,7 @@ export function ProductCard({ product }: Props) {
       className="group border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition-shadow bg-white flex flex-col">
       <div className="aspect-square bg-gray-100 overflow-hidden">
         <img
-          src={`/images/${product.imageUrl}`}
+          src={product.imageUrl}
           alt={product.name}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
           onError={(e) => { (e.target as HTMLImageElement).src = '/placeholder.png' }}

@@ -73,67 +73,67 @@ INSERT INTO products (id, name, description, image_url, vat_rate, quantity, acti
     -- Laptops
     ('cccccccc-0000-0000-0000-000000000001', 'ProBook 15',
      'Powerful 15" laptop with Intel Core i7, 16GB RAM, 512GB SSD. Perfect for professionals and creatives.',
-     '/images/laptop-probook.jpg', 0.20, 25, TRUE, 'laptops', NULL),
+     'https://placehold.co/400x300/2c3e50/fff?text=ProBook+15', 0.20, 25, TRUE, 'laptops', NULL),
 
     ('cccccccc-0000-0000-0000-000000000002', 'AirSlim 13',
      'Ultra-thin 13" laptop weighing just 1.1kg. All-day battery life up to 18 hours.',
-     '/images/laptop-airslim.jpg', 0.20, 12, TRUE, 'laptops', '55555555-0000-0000-0000-000000000001'),
+     'https://placehold.co/400x300/2980b9/fff?text=AirSlim+13', 0.20, 12, TRUE, 'laptops', '55555555-0000-0000-0000-000000000001'),
 
     ('cccccccc-0000-0000-0000-000000000003', 'WorkStation Pro',
      'High-performance 17" workstation with NVIDIA RTX 4070, 32GB RAM, 1TB NVMe SSD.',
-     '/images/laptop-workstation.jpg', 0.20, 8, TRUE, 'laptops', NULL),
+     'https://placehold.co/400x300/1a252f/fff?text=WorkStation', 0.20, 8, TRUE, 'laptops', NULL),
 
     -- Phones
     ('cccccccc-0000-0000-0000-000000000004', 'Nova X12',
      'Flagship smartphone with 6.7" OLED display, 200MP camera, and 5000mAh battery.',
-     '/images/phone-nova.jpg', 0.20, 50, TRUE, 'phones', '55555555-0000-0000-0000-000000000001'),
+     'https://placehold.co/400x300/e74c3c/fff?text=Nova+X12', 0.20, 50, TRUE, 'phones', '55555555-0000-0000-0000-000000000001'),
 
     ('cccccccc-0000-0000-0000-000000000005', 'Pixel Lite 6',
      'Compact 6.1" smartphone with pure Android experience and guaranteed 5 years of updates.',
-     '/images/phone-pixel.jpg', 0.20, 35, TRUE, 'phones', NULL),
+     'https://placehold.co/400x300/27ae60/fff?text=Pixel+Lite', 0.20, 35, TRUE, 'phones', NULL),
 
     ('cccccccc-0000-0000-0000-000000000006', 'BudgetPhone SE',
      'Reliable entry-level smartphone with 6.5" display and all-day battery. Great value.',
-     '/images/phone-budget.jpg', 0.20, 80, TRUE, 'phones', NULL),
+     'https://placehold.co/400x300/7f8c8d/fff?text=BudgetPhone', 0.20, 80, TRUE, 'phones', NULL),
 
     -- Accessories
     ('cccccccc-0000-0000-0000-000000000007', 'Wireless Earbuds Pro',
      'True wireless earbuds with 30hr battery, ANC, and IPX5 water resistance.',
-     '/images/earbuds.jpg', 0.20, 60, TRUE, 'accessories', NULL),
+     'https://placehold.co/400x300/8e44ad/fff?text=Earbuds+Pro', 0.20, 60, TRUE, 'accessories', NULL),
 
     ('cccccccc-0000-0000-0000-000000000008', 'USB-C Hub 7-in-1',
      'Expand your laptop with 4K HDMI, 3× USB-A, SD card reader, and 100W PD charging.',
-     '/images/usb-hub.jpg', 0.20, 40, TRUE, 'accessories', '55555555-0000-0000-0000-000000000001'),
+     'https://placehold.co/400x300/d35400/fff?text=USB-C+Hub', 0.20, 40, TRUE, 'accessories', '55555555-0000-0000-0000-000000000001'),
 
     -- Clothing
     ('cccccccc-0000-0000-0000-000000000009', 'Classic Oxford Shirt',
      '100% cotton Oxford shirt. Slim fit. Available in white, blue, and light grey.',
-     '/images/shirt-oxford.jpg', 0.20, 100, TRUE, 'mens-clothing', NULL),
+     'https://placehold.co/400x300/2c3e50/fff?text=Oxford+Shirt', 0.20, 100, TRUE, 'mens-clothing', NULL),
 
     ('cccccccc-0000-0000-0000-000000000010', 'Summer Floral Dress',
      'Lightweight floral print midi dress. Perfect for warm weather. Machine washable.',
-     '/images/dress-floral.jpg', 0.20, 45, TRUE, 'womens-clothing', NULL),
+     'https://placehold.co/400x300/e91e8c/fff?text=Floral+Dress', 0.20, 45, TRUE, 'womens-clothing', NULL),
 
     ('cccccccc-0000-0000-0000-000000000011', 'Slim Chinos',
      'Versatile slim-fit chinos in stretch cotton. Available in navy, khaki, and olive.',
-     '/images/chinos.jpg', 0.20, 70, TRUE, 'mens-clothing', NULL),
+     'https://placehold.co/400x300/795548/fff?text=Slim+Chinos', 0.20, 70, TRUE, 'mens-clothing', NULL),
 
     -- Books
     ('cccccccc-0000-0000-0000-000000000012', 'The Pragmatic Programmer',
      'A timeless guide for software developers. 20th anniversary edition with new insights.',
-     '/images/book-pragmatic.jpg', 0.00, 200, TRUE, 'non-fiction', NULL),
+     'https://placehold.co/400x300/f39c12/fff?text=Pragmatic+Prog', 0.00, 200, TRUE, 'non-fiction', NULL),
 
     ('cccccccc-0000-0000-0000-000000000013', 'Clean Code',
      'A handbook of agile software craftsmanship by Robert C. Martin.',
-     '/images/book-cleancode.jpg', 0.00, 150, TRUE, 'non-fiction', NULL),
+     'https://placehold.co/400x300/c0392b/fff?text=Clean+Code', 0.00, 150, TRUE, 'non-fiction', NULL),
 
     ('cccccccc-0000-0000-0000-000000000014', 'Dune',
      'Frank Herbert''s epic science fiction masterpiece. Now a major motion picture.',
-     '/images/book-dune.jpg', 0.00, 90, TRUE, 'fiction', NULL),
+     'https://placehold.co/400x300/1a6b3c/fff?text=Dune', 0.00, 90, TRUE, 'fiction', NULL),
 
     ('cccccccc-0000-0000-0000-000000000015', 'The Midnight Library',
      'A thought-provoking novel about a library between life and death.',
-     '/images/book-midnight.jpg', 0.00, 65, TRUE, 'fiction', NULL);
+     'https://placehold.co/400x300/2c3e50/fff?text=Midnight+Lib', 0.00, 65, TRUE, 'fiction', NULL);
 
 -- ─────────────────────────────────────────────────────────────────
 -- Product prices (Standard and Wholesale)
@@ -225,15 +225,18 @@ INSERT INTO order_details (id, product_quantity, product_price, product_vat_rate
     (gen_random_uuid(), 1,   14.99, 0.00, 'dddddddd-0000-0000-0000-000000000003', 'cccccccc-0000-0000-0000-000000000014'),
     (gen_random_uuid(), 2,   49.99, 0.20, 'dddddddd-0000-0000-0000-000000000003', 'cccccccc-0000-0000-0000-000000000009');
 
+-- Widen carousel image_url to fit full placeholder URLs
+ALTER TABLE carousel_items ALTER COLUMN image_url TYPE VARCHAR(200);
+
 -- ─────────────────────────────────────────────────────────────────
 -- Carousel items
 -- ─────────────────────────────────────────────────────────────────
 
 INSERT INTO carousel_items (id, image_url, description, active) VALUES
-    ('eeeeeeee-0000-0000-0000-000000000001', '/images/banner-sale.jpg',        'Summer Sale — Up to 20% off',     TRUE),
-    ('eeeeeeee-0000-0000-0000-000000000002', '/images/banner-laptops.jpg',     'New Laptop Collection',           TRUE),
-    ('eeeeeeee-0000-0000-0000-000000000003', '/images/banner-phones.jpg',      'Latest Smartphones',              TRUE),
-    ('eeeeeeee-0000-0000-0000-000000000004', '/images/banner-books.jpg',       'Books for Every Reader',          FALSE);
+    ('eeeeeeee-0000-0000-0000-000000000001', 'https://placehold.co/1200x400/e74c3c/fff?text=Summer+Sale', 'Summer Sale — Up to 20% off', TRUE),
+    ('eeeeeeee-0000-0000-0000-000000000002', 'https://placehold.co/1200x400/2980b9/fff?text=New+Laptops', 'New Laptop Collection',       TRUE),
+    ('eeeeeeee-0000-0000-0000-000000000003', 'https://placehold.co/1200x400/27ae60/fff?text=Smartphones', 'Latest Smartphones',          TRUE),
+    ('eeeeeeee-0000-0000-0000-000000000004', 'https://placehold.co/1200x400/8e44ad/fff?text=Books',       'Books for Every Reader',      FALSE);
 
 -- ─────────────────────────────────────────────────────────────────
 -- Menus
