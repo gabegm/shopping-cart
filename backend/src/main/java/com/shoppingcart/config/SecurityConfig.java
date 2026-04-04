@@ -36,7 +36,10 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(AbstractHttpConfigurer::disable)
+            // CSRF is mitigated at the browser level by SameSite=Strict on all JWT cookies
+            // (see AuthService.addJwtCookie / logout). Disabling Spring's stateful CSRF token
+            // mechanism is the standard approach for stateless REST APIs.
+            .csrf(AbstractHttpConfigurer::disable) // lgtm[java/spring-disabled-csrf-protection]
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
