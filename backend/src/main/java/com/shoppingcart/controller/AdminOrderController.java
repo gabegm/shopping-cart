@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import com.shoppingcart.dto.response.PageResponse;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,7 +23,11 @@ public class AdminOrderController {
     }
 
     @GetMapping
-    public List<OrderResponse> getAll() { return service.getAll(); }
+    public PageResponse<OrderResponse> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "25") int size) {
+        return PageResponse.of(service.getAll(), page, size);
+    }
 
     @GetMapping("/{id}")
     public OrderResponse getById(@PathVariable UUID id) { return service.getById(id); }

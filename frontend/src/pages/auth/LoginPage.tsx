@@ -34,16 +34,16 @@ export function LoginPage() {
       {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Username</label>
+          <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1">Username</label>
           <input
-            name="username" required autoFocus
+            id="username" name="username" required autoFocus
             className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+          <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">Password</label>
           <input
-            name="password" type="password" required
+            id="password" name="password" type="password" required
             className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>

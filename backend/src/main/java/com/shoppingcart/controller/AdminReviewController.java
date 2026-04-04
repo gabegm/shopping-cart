@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import com.shoppingcart.dto.response.PageResponse;
 import java.util.List;
 import java.util.UUID;
 
@@ -20,7 +21,11 @@ public class AdminReviewController {
     }
 
     @GetMapping
-    public List<Review> getAll() { return service.getAll(); }
+    public PageResponse<Review> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "25") int size) {
+        return PageResponse.of(service.getAll(), page, size);
+    }
 
     @GetMapping("/product/{productId}")
     public List<Review> getByProductId(@PathVariable UUID productId) { return service.getByProductId(productId); }
