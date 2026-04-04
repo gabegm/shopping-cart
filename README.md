@@ -67,6 +67,8 @@ docker compose --profile dev up --build
 
 The app will be available at **http://localhost:5173** (frontend) and **http://localhost:8081** (API).
 
+> **Note:** The `dev` Spring profile is always active. On first startup Flyway automatically applies the schema (`V1`) and seed data (`V2`), so the database is ready to use immediately.
+
 ### Run locally (without Docker)
 
 **Backend:**
@@ -116,6 +118,24 @@ npm run test:e2e
 cd backend
 ./gradlew jacocoTestReport
 ```
+
+---
+
+## Seed Data
+
+The `dev` profile seeds the database with realistic test data on first startup.
+
+**Users:**
+
+| Username | Password | Role |
+|----------|----------|------|
+| `admin` | `admin123` | Admin (full admin panel access) |
+| `alice` | `alice123` | Standard user |
+| `bob` | `password123` | Wholesale user (lower prices) |
+
+**Included data:** 15 products across Electronics, Clothing, and Books · dual pricing (Standard / Wholesale) · 4 products on an active 20% sale · 12 reviews · 3 orders in different statuses · carousel banners · hierarchical navigation menus.
+
+> To reset the database to a clean seed state: `docker compose down -v && docker compose up --build`
 
 ---
 
