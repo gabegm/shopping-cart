@@ -202,15 +202,22 @@ public class UserRepository {
         )).stream().findFirst();
     }
 
-    public void updateProfile(UUID userId, String email, int contact,
+    public void updateProfile(UUID userId, String email, String firstName, String lastName,
+                              java.time.LocalDate dob, String gender, int contact,
                               String house, String street, UUID townId) {
         jdbc.update("""
-                UPDATE users SET email = :email, contact = :contact,
-                                 house = :house, street = :street, town_id = :townId
+                UPDATE users SET email = :email, first_name = :firstName, last_name = :lastName,
+                                 dob = :dob, gender = :gender,
+                                 contact = :contact, house = :house, street = :street,
+                                 town_id = :townId
                 WHERE id = :userId
                 """,
                 new MapSqlParameterSource()
                         .addValue("email", email)
+                        .addValue("firstName", firstName)
+                        .addValue("lastName", lastName)
+                        .addValue("dob", dob)
+                        .addValue("gender", gender)
                         .addValue("contact", contact)
                         .addValue("house", house)
                         .addValue("street", street)

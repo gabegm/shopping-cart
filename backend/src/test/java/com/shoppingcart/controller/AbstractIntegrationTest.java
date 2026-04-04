@@ -1,5 +1,6 @@
 package com.shoppingcart.controller;
 
+import org.junit.jupiter.api.Assumptions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
@@ -19,6 +20,9 @@ import java.util.stream.Collectors;
  * The PostgreSQL container is started ONCE (via static initializer) and shared
  * across all test classes. This prevents Spring context recreation between
  * classes, which would add ~60 s of startup overhead per class.
+ * <p>
+ * When Docker is not available the container start is caught gracefully and
+ * every test is skipped via {@code Assumptions.assumeTrue}.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class AbstractIntegrationTest {
@@ -31,13 +35,22 @@ public abstract class AbstractIntegrationTest {
     // between test classes — stopping it would force a new container (new port)
     // and therefore a new Spring context for every class (~60 s each).
     static final PostgreSQLContainer<?> POSTGRES;
+    private static final Throwable POSTGRES_START_ERROR;
 
     static {
-        POSTGRES = new PostgreSQLContainer<>("postgres:16")
-                .withDatabaseName("shoppingcart_test")
-                .withUsername("test")
-                .withPassword("test");
-        POSTGRES.start();
+        PostgreSQLContainer<?> container = null;
+        Throwable error = null;
+        try {
+            container = new PostgreSQLContainer<>("postgres:16")
+                    .withDatabaseName("shoppingcart_test")
+                    .withUsername("test")
+                    .withPassword("test");
+            container.start();
+        } catch (Throwable t) {
+            error = t;
+        }
+        POSTGRES = container;
+        POSTGRES_START_ERROR = error;
     }
 
     @LocalServerPort
@@ -48,6 +61,17 @@ public abstract class AbstractIntegrationTest {
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
+        if (POSTGRES == null || !POSTGRES.isRunning()) {
+            // Docker unavailable: configure an unreachable datasource and disable
+            // Flyway so the Spring context can start. Tests are skipped via @BeforeEach.
+            registry.add("spring.datasource.url",
+                    () -> "jdbc:postgresql://localhost:15432/unavailable");
+            registry.add("spring.datasource.username", () -> "test");
+            registry.add("spring.datasource.password", () -> "test");
+            registry.add("spring.flyway.enabled", () -> "false");
+            registry.add("spring.datasource.hikari.initialization-fail-timeout", () -> "-1");
+            return;
+        }
         registry.add("spring.datasource.url",      POSTGRES::getJdbcUrl);
         registry.add("spring.datasource.username", POSTGRES::getUsername);
         registry.add("spring.datasource.password", POSTGRES::getPassword);
@@ -62,6 +86,16 @@ public abstract class AbstractIntegrationTest {
         registry.add("spring.mail.port", () -> "1025");
         registry.add("spring.mail.properties.mail.smtp.auth", () -> "false");
         registry.add("spring.mail.properties.mail.smtp.starttls.enable", () -> "false");
+    }
+
+    /** Skip the test if Docker was unavailable when the container tried to start. */
+    @org.junit.jupiter.api.BeforeEach
+    void requireDocker() {
+        Assumptions.assumeTrue(
+                POSTGRES != null && POSTGRES.isRunning(),
+                "Docker not available — skipping integration test: " +
+                (POSTGRES_START_ERROR != null ? POSTGRES_START_ERROR.getMessage() : "container not running")
+        );
     }
 
     /**

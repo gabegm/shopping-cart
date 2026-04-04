@@ -43,7 +43,8 @@ class UserControllerTest extends AbstractIntegrationTest {
                 "dob",       "1990-01-01",
                 "gender",    "Male",
                 "house",     "1",
-                "street",    "Main St"
+                "street",    "Main St",
+                "townId",    DEFAULT_TOWN_ID
         );
         var req = new HttpEntity<>(payload, authHeaders);
         ResponseEntity<Map> res = rest.exchange("/api/v1/users/me", HttpMethod.PUT, req, Map.class);

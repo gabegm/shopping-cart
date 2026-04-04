@@ -32,7 +32,8 @@ public class UserService {
         var user = userRepository.findByAccountId(account.id())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        userRepository.updateProfile(user.id(), req.email(), req.contact(),
+        userRepository.updateProfile(user.id(), req.email(), req.firstName(), req.lastName(),
+                req.dob(), req.gender(), req.contact(),
                 req.house(), req.street(), UUID.fromString(req.townId()));
 
         return userRepository.findProfileByAccountId(account.id())

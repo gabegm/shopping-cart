@@ -75,7 +75,8 @@ class UserServiceTest {
 
     @Test
     void updateProfile_updatesAndReturnsRefreshedProfile() {
-        var req = new UpdateProfileRequest("new@example.com", 99, "2", "Oak Ave", townId.toString());
+        var req = new UpdateProfileRequest("new@example.com", "Alice", "Smith",
+                java.time.LocalDate.of(1990, 1, 1), "Female", 99, "2", "Oak Ave", townId.toString());
 
         when(currentUser.username()).thenReturn("alice");
         when(userRepository.findAccountByUsername("alice")).thenReturn(Optional.of(stubAccount()));
@@ -84,14 +85,16 @@ class UserServiceTest {
 
         UserProfileResponse result = userService.updateProfile(req);
 
-        verify(userRepository).updateProfile(eq(userId), eq("new@example.com"), eq(99),
-                eq("2"), eq("Oak Ave"), eq(townId));
+        verify(userRepository).updateProfile(eq(userId), eq("new@example.com"),
+                eq("Alice"), eq("Smith"), eq(java.time.LocalDate.of(1990, 1, 1)),
+                eq("Female"), eq(99), eq("2"), eq("Oak Ave"), eq(townId));
         assertThat(result).isNotNull();
     }
 
     @Test
     void updateProfile_whenUserNotFound_throwsResourceNotFoundException() {
-        var req = new UpdateProfileRequest("x@x.com", 1, "1", "A St", townId.toString());
+        var req = new UpdateProfileRequest("x@x.com", "Test", "User",
+                java.time.LocalDate.of(1990, 1, 1), "Male", 1, "1", "A St", townId.toString());
 
         when(currentUser.username()).thenReturn("alice");
         when(userRepository.findAccountByUsername("alice")).thenReturn(Optional.of(stubAccount()));
