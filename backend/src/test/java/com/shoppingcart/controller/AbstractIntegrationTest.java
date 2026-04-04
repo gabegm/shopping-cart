@@ -1,14 +1,16 @@
 package com.shoppingcart.controller;
 
 import org.junit.jupiter.api.Assumptions;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.web.client.RestClient;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 import java.util.List;
@@ -56,8 +58,8 @@ public abstract class AbstractIntegrationTest {
     @LocalServerPort
     protected int port;
 
-    @Autowired
-    protected TestRestTemplate rest;
+    /** Shared RestClient — rebuilt before each test with the random server port. */
+    protected RestClient rest;
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
@@ -78,9 +80,7 @@ public abstract class AbstractIntegrationTest {
         registry.add("app.jwt.secret",
                 () -> "test-secret-key-must-be-at-least-256-bits-long-padding-here");
         registry.add("app.jwt.expiration-ms", () -> "86400000");
-        // Disable the Secure cookie flag so the JWT cookie is usable over plain HTTP
-        // in the embedded test server (TestRestTemplate ignores Secure anyway, but
-        // setting it to false keeps the behaviour explicit).
+        // Disable the Secure cookie flag so the JWT cookie is usable over plain HTTP.
         registry.add("app.jwt.cookie-secure", () -> "false");
         registry.add("spring.mail.host", () -> "localhost");
         registry.add("spring.mail.port", () -> "1025");
@@ -89,13 +89,18 @@ public abstract class AbstractIntegrationTest {
     }
 
     /** Skip the test if Docker was unavailable when the container tried to start. */
-    @org.junit.jupiter.api.BeforeEach
+    @BeforeEach
     void requireDocker() {
         Assumptions.assumeTrue(
                 POSTGRES != null && POSTGRES.isRunning(),
                 "Docker not available — skipping integration test: " +
                 (POSTGRES_START_ERROR != null ? POSTGRES_START_ERROR.getMessage() : "container not running")
         );
+        // Build a RestClient that does NOT throw on 4xx/5xx so tests can assert on status codes.
+        rest = RestClient.builder()
+                .baseUrl("http://localhost:" + port)
+                .defaultStatusHandler(status -> true, (req, res) -> {})
+                .build();
     }
 
     /**
@@ -104,9 +109,9 @@ public abstract class AbstractIntegrationTest {
      */
     protected HttpHeaders registerAndLogin(String username, String password, String email) {
         var body = Map.ofEntries(
-            Map.entry("username", username),
-            Map.entry("password", password),
-            Map.entry("email",    email),
+            Map.entry("username",  username),
+            Map.entry("password",  password),
+            Map.entry("email",     email),
             Map.entry("firstName", "Test"),
             Map.entry("lastName",  "User"),
             Map.entry("dob",       "1990-01-01"),
@@ -116,11 +121,16 @@ public abstract class AbstractIntegrationTest {
             Map.entry("street",    "Test St"),
             Map.entry("townId",    DEFAULT_TOWN_ID)
         );
-        rest.postForEntity("/api/v1/auth/register", body, Map.class);
+        rest.post().uri("/api/v1/auth/register")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve().toBodilessEntity();
 
-        ResponseEntity<Map> loginRes = rest.postForEntity(
-                "/api/v1/auth/login",
-                Map.of("username", username, "password", password), Map.class);
+        ResponseEntity<Map> loginRes = rest.post().uri("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("username", username, "password", password))
+                .retrieve()
+                .toEntity(new ParameterizedTypeReference<>() {});
 
         return authHeadersFrom(loginRes);
     }
@@ -151,3 +161,4 @@ public abstract class AbstractIntegrationTest {
         return headers;
     }
 }
+
