@@ -3,13 +3,13 @@ import type { ProductResponse, ReviewResponse, ReviewRequest } from '../types'
 
 export const productsApi = {
   list: (params?: { category?: string; userTypeId?: string }) =>
-    api.get<ProductResponse[]>('/products', { params }).then((r) => r.data),
+    api.get<{ content: ProductResponse[] }>('/products', { params }).then((r) => r.data.content),
 
   get: (id: string) =>
     api.get<ProductResponse>(`/products/${id}`).then((r) => r.data),
 
   getReviews: (id: string) =>
-    api.get<ReviewResponse[]>(`/products/${id}/reviews`).then((r) => r.data),
+    api.get<{ content: ReviewResponse[] }>(`/products/${id}/reviews`).then((r) => r.data.content),
 
   addReview: (id: string, data: ReviewRequest) =>
     api.post(`/products/${id}/reviews`, data),
